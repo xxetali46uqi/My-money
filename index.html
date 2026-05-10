@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white;}
+.header{background:#1e293b;padding:15px;text-align:center;font-weight:bold;}
+.container{padding:15px;}
+.card{background:#1e293b;padding:15px;margin-bottom:10px;border-radius:10px;}
+input{width:100%;padding:10px;margin-top:8px;border:none;border-radius:6px;}
+button{padding:10px;border:none;border-radius:6px;cursor:pointer;margin-top:10px;width:100%;}
+.loginBtn{background:#3b82f6;color:white;}
+.add{background:#22c55e;color:white;}
+.edit{background:#f59e0b;color:black;margin-right:5px;}
+.delete{background:#ef4444;color:white;}
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+td,th{padding:8px;border-bottom:1px solid #334155;text-align:left;}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="header">Admin Dashboard</div>
+
+<!-- LOGIN PAGE -->
+<div class="container" id="loginPage">
+  <div class="card">
+    <h3>Login</h3>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button class="loginBtn" onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="container hidden" id="dash">
+
+  <div class="card">
+    <h3>Add / Edit Data</h3>
+    <input id="name" placeholder="Name">
+    <input id="value" placeholder="Value">
+    <button class="add" onclick="addOrUpdate()">Save</button>
+  </div>
+
+  <div class="card">
+    <h3>Data Table</h3>
+    <table id="table">
+      <tr><th>Name</th><th>Value</th><th>Action</th></tr>
+    </table>
+  </div>
+
+</div>
+
+<script>
+/* 🔐 USERS (هنا تضيف اليوزرات بدون UID) */
+const users = [
+  {username:"admin", password:"1234"},
+  {username:"ali", password:"1111"}
+];
+
+let data = JSON.parse(localStorage.getItem("data")) || [];
+let editIndex = -1;
+
+function login(){
+  let u = document.getElementById("user").value;
+  let p = document.getElementById("pass").value;
+
+  let ok = users.find(x => x.username === u && x.password === p);
+
+  if(ok){
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("dash").classList.remove("hidden");
+  } else {
+    alert("Wrong login");
+  }
+}
+
+function render(){
+  let table = document.getElementById("table");
+  table.innerHTML = "<tr><th>Name</th><th>Value</th><th>Action</th></tr>";
+
+  data.forEach((item,i)=>{
+    let row = table.insertRow();
+    row.insertCell(0).innerText = item.name;
+    row.insertCell(1).innerText = item.value;
+
+    row.insertCell(2).innerHTML =
+    "<button class='edit' onclick='editItem("+i+")'>Edit</button>"+
+    "<button class='delete' onclick='deleteItem("+i+")'>Delete</button>";
+  });
+
+  localStorage.setItem("data", JSON.stringify(data));
+}
+
+function addOrUpdate(){
+  let name=document.getElementById("name").value;
+  let value=document.getElementById("value").value;
+  if(!name||!value)return;
+
+  if(editIndex===-1){
+    data.push({name,value});
+  } else {
+    data[editIndex]={name,value};
+    editIndex=-1;
+  }
+
+  document.getElementById("name").value="";
+  document.getElementById("value").value="";
+  render();
+}
+
+function deleteItem(i){
+  data.splice(i,1);
+  render();
+}
+
+function editItem(i){
+  document.getElementById("name").value=data[i].name;
+  document.getElementById("value").value=data[i].value;
+  editIndex=i;
+}
+
+render();
+</script>
+
+</body>
+</html>
